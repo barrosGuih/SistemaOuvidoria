@@ -1,6 +1,5 @@
-# main.py
 
-from OperacoesBD import OperacoesBD
+from operacoesBD import OperacoesBD
 
 # GRUPO FORMADO POR:
 # GUILHERME BARROS CUNHA
@@ -33,7 +32,6 @@ def listar_manifestacoes():
     print("================================")
 
     manifestacoes = bd.listar()
-
     exibir_manifestacoes(manifestacoes)
 
 
@@ -57,16 +55,13 @@ def pesquisar_manifestacao():
             return
 
         manifestacoes = bd.pesquisar_nome(nome)
-
         exibir_manifestacoes(manifestacoes)
 
     elif opcao == "2":
 
         try:
             codigo = int(input("Digite o código da manifestação: "))
-
             manifestacoes = bd.pesquisar_indice(codigo)
-
             exibir_manifestacoes(manifestacoes)
 
         except ValueError:
@@ -96,17 +91,18 @@ def cadastrar_manifestacao():
 
     opcao_tipo = input("Digite a opção: ")
 
-    if opcao_tipo == "1":
-        tipo = "Reclamação"
-    elif opcao_tipo == "2":
-        tipo = "Sugestão"
-    elif opcao_tipo == "3":
-        tipo = "Elogio"
-    elif opcao_tipo == "4":
-        tipo = "Denúncia"
-    else:
+    tipos = {
+        "1": "Reclamação",
+        "2": "Sugestão",
+        "3": "Elogio",
+        "4": "Denúncia"
+    }
+
+    if opcao_tipo not in tipos:
         print("\nOpção inválida!")
         return
+
+    tipo = tipos[opcao_tipo]
 
     descricao = input("Digite a manifestação: ").strip()
 
@@ -118,6 +114,8 @@ def cadastrar_manifestacao():
 
     if resultado:
         print("\nManifestação cadastrada com sucesso!")
+    else:
+        print("\nNão foi possível cadastrar a manifestação.")
 
 
 def alterar_manifestacao():
@@ -140,13 +138,15 @@ def alterar_manifestacao():
 
         novo_nome = input("Novo nome: ").strip()
 
+        if novo_nome == "":
+            print("\nO nome é obrigatório!")
+            return
+
         print("\nNovo tipo:")
         print("1 - Reclamação")
         print("2 - Sugestão")
         print("3 - Elogio")
         print("4 - Denúncia")
-
-        opcao_tipo = input("Digite a opção: ")
 
         tipos = {
             "1": "Reclamação",
@@ -154,6 +154,8 @@ def alterar_manifestacao():
             "3": "Elogio",
             "4": "Denúncia"
         }
+
+        opcao_tipo = input("Digite a opção: ")
 
         if opcao_tipo not in tipos:
             print("\nTipo inválido!")
@@ -163,8 +165,8 @@ def alterar_manifestacao():
 
         nova_descricao = input("Nova manifestação: ").strip()
 
-        if novo_nome == "" or nova_descricao == "":
-            print("\nOs campos são obrigatórios!")
+        if nova_descricao == "":
+            print("\nA manifestação é obrigatória!")
             return
 
         resultado = bd.alterar(
@@ -180,7 +182,7 @@ def alterar_manifestacao():
             print("\nNão foi possível alterar.")
 
     except ValueError:
-        print("\nDigite apenas números.")
+        print("\nDigite apenas números para o código.")
 
 
 def excluir_manifestacao():
@@ -203,7 +205,7 @@ def excluir_manifestacao():
 
         confirmacao = input(
             "\nDeseja realmente excluir? (S/N): "
-        )
+        ).strip()
 
         if confirmacao.upper() == "S":
 
@@ -229,7 +231,7 @@ def quantidade_manifestacoes():
 
     total = bd.quantidade()
 
-    print("Total de manifestações cadastradas:", total)
+    print("\nTotal de manifestações cadastradas:", total)
 
 
 # MENU PRINCIPAL
@@ -242,7 +244,10 @@ while True:
     print("1 - Listar manifestações")
     print("2 - Pesquisar manifestação")
     print("3 - Adicionar manifestação")
-    print("4 - Sair")
+    print("4 - Alterar manifestação")
+    print("5 - Excluir manifestação")
+    print("6 - Quantidade de manifestações")
+    print("7 - Sair")
     print("==========================================")
 
     opcao = input("Escolha uma opção: ")
@@ -257,9 +262,18 @@ while True:
         cadastrar_manifestacao()
 
     elif opcao == "4":
+        alterar_manifestacao()
+
+    elif opcao == "5":
+        excluir_manifestacao()
+
+    elif opcao == "6":
+        quantidade_manifestacoes()
+
+    elif opcao == "7":
         print("\nSistema encerrado.")
         print("Obrigado por utilizar a Ouvidoria!")
         break
 
     else:
-        print("\nOpção inválida! Digite uma opção de 1 a 4.")
+        print("\nOpção inválida! Digite uma opção de 1 a 7.")
